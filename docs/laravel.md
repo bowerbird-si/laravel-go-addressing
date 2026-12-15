@@ -13,7 +13,7 @@ Pass `laraveladdressing.New(...)` in `laravel.Options.Packages`. Environment var
 | `Locale` | `ADDRESSING_LOCALE`, else `APP_LOCALE` | `"en"` | `app.locale` |
 | `FallbackLocale` | `ADDRESSING_FALLBACK_LOCALE`, else `APP_FALLBACK_LOCALE` | `"en"` | `app.fallback_locale` |
 
-`Config.Validate()` rejects empty locales or non-literal route prefixes (containing `{`, `}`, `?`, `#`, `%`, `\`, whitespace, control characters, or `.` / `..` segments) with `laraveladdressing.ErrInvalidConfig`, preventing misconfigured apps from booting. An empty `RoutePrefix` mounts the routes at `/countries` and `/countries/{country_code}/administrative-areas`.
+`Config.Validate()` rejects empty locales, unresolvable locale/fallback pairs (when neither resolves to a bundled CLDR locale), or non-literal route prefixes (containing `{`, `}`, `?`, `#`, `%`, `\`, whitespace, control characters, or `.` / `..` segments) with `laraveladdressing.ErrInvalidConfig`, preventing misconfigured apps from booting. An empty `RoutePrefix` mounts the routes at `/countries` and `/countries/{country_code}/administrative-areas`.
 
 ## Context helpers and service
 
@@ -43,7 +43,7 @@ All seven rules from `galahad/laravel-addressing` implement `go.laravel.com/vali
 | `PostalCodeRule(fields...)` | `postal_code[:country,area]` | `"country"`, then `"administrative_area"`, `"state"`, `"province"` |
 | `AddressRule(opts...)` | `AddressFormatConstraint` | — |
 
-The seven field rules (`Country*`, `AdministrativeArea*`, and `PostalCodeRule`) accept `.Message(text)` to override the failure message and `.WithService(svc)` to bind an explicit service. `AdministrativeArea*` rules also accept `.ForCountry(country)`, and `PostalCodeRule` accepts `.ForCountry(country, adminArea...)` when you already hold the resolved entities. `AddressRule` accepts core `addressing.ValidateOption` arguments (such as `addressing.WithFieldOverrides` and `addressing.WithInvalidMessage`) and `.Message(text)`.
+The seven field rules (`Country*`, `AdministrativeArea*`, and `PostalCodeRule`) accept `.Message(text)` to override the failure message and `.WithService(svc)` to bind an explicit service. `AdministrativeArea*` rules also accept `.ForCountry(country)`, and `PostalCodeRule` accepts `.ForCountry(country, subdivision...)` (pass `area.Subdivision()` when binding an `*AdministrativeArea`) when you already hold the resolved entities. `AddressRule` accepts core `addressing.ValidateOption` arguments (such as `addressing.WithFieldOverrides` and `addressing.WithInvalidMessage`) and `.Message(text)`.
 
 When run outside a Laravel application context (such as in unit tests without `laravel.New`), rules fall back to a default English `NewService()` instead of panicking.
 

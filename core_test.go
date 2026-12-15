@@ -300,6 +300,15 @@ func TestFormatterMultilineAndUnicodeUppercase(t *testing.T) {
 	if label != wantLabel {
 		t.Fatalf("postal label = %q, want %q", label, wantLabel)
 	}
+
+	greekLabel, err := NewPostalLabelFormatter().Format(addr.WithLocality("ᾀδικος"), WithOriginCountry("BE"), WithLocale("el"))
+	if err != nil {
+		t.Fatalf("PostalLabelFormatter greek: %v", err)
+	}
+	wantGreek := "Jane Van Placeholder\nExample\nSuite\n1000 ἈΙΔΙΚΟΣ"
+	if greekLabel != wantGreek {
+		t.Fatalf("greek postal label = %q, want %q", greekLabel, wantGreek)
+	}
 }
 
 func TestValidateAddressCustomMessages(t *testing.T) {
