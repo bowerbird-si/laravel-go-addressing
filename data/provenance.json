@@ -1,0 +1,20 @@
+{
+  "upstream": "https://github.com/commerceguys/addressing",
+  "version": "v2.4.0",
+  "commit": "164051e14fde8e2805096035c83964f36af22e62",
+  "license": "MIT",
+  "source": "commerceguys/addressing v2.4.0 (commit 164051e14fde8e2805096035c83964f36af22e62, MIT)",
+  "zone_tab_sha256": "586b4207e6c76722de82adcda6bf49d761f668517f45a673f64da83b333eecc4",
+  "counts": {
+    "countries": 256,
+    "formats": 206,
+    "locales": 148,
+    "subdivision_groups": 549,
+    "subdivisions": 12153
+  },
+  "sha256": {
+    "countries.json.gz": "ec78929fc1a7a441e5f4613582af4b5a2f874ecd76ffbcfa529b697dc2b32e67",
+    "formats.json.gz": "9661cb7ea56636c564f24d1b0d11bba92f3a16eb3223e98946283ef0f030f093",
+    "subdivisions.json.gz": "ff0099d68c973e1290182ecf406ba6e441474bf6f01ebfeac9fbd3932504a3a6"
+  }
+}

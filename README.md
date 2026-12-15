@@ -26,10 +26,26 @@ import (
 	"github.com/bowerbird-si/laravel-go-addressing"
 )
 
-// The quick start: the README shows this example, and CI runs it.
 func Example() {
-	fmt.Println(addressing.Version != "")
-	// Output: true
+	addr := addressing.NewAddress().
+		WithCountryCode("BE").
+		WithGivenName("Jane").
+		WithFamilyName("Van Placeholder").
+		WithAddressLine1("Rue de l'Exemple 10").
+		WithPostalCode("1000").
+		WithLocality("Exemple")
+
+	label, err := addressing.NewPostalLabelFormatter().Format(addr,
+		addressing.WithOriginCountry("NL"), addressing.WithLocale("nl"))
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(label)
+	// Output:
+	// Jane Van Placeholder
+	// Rue de l'Exemple 10
+	// 1000 EXEMPLE
+	// BELGIË - BELGIUM
 }
 ```
 
@@ -66,10 +82,13 @@ See the [guide](https://github.com/bowerbird-si/laravel-go-addressing/blob/main/
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-2 tests · 0 PHP fixtures (counted by `kit readme`)
+22 tests · 0 PHP fixtures (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->
+## Related packages
+
+- [`laravel-rust-addressing`](https://github.com/bowerbird-si/laravel-rust-addressing): the Rust version of this package.
 <!-- /kit:related -->
 
 ## Contributing
