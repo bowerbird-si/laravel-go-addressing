@@ -10,7 +10,6 @@ import (
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
 	"go.laravel.com/laraveltest"
-	"go.laravel.com/middleware"
 	"go.laravel.com/routing"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
@@ -206,11 +205,9 @@ func (f *shippingForm) Rules() validation.Rules {
 }
 
 func TestRulesInHTTPRequest(t *testing.T) {
+	// Default Laravel middleware (including ConvertEmptyStrings) stays enabled.
 	client := laraveltest.New(t, laravel.Options{
 		Packages: []laravel.Package{laraveladdressing.New()},
-		Middleware: func(m *laravel.Middleware, _ *config.Config) {
-			m.Remove(middleware.ConvertEmptyStrings{})
-		},
 		Routes: laravel.Routes{
 			Bare: func(router *routing.Router, _ *config.Config) {
 				router.Post("/shipping", func(req *web.Request) *web.Response {
@@ -225,10 +222,42 @@ func TestRulesInHTTPRequest(t *testing.T) {
 
 	client.PostJSON("/shipping", shippingForm{Country: "Belgique", PostalCode: "1000"}).
 		AssertStatus(http.StatusNoContent)
+	client.PostJSON("/shipping", shippingForm{Country: "BE", State: "", PostalCode: "1000"}).
+		AssertStatus(http.StatusNoContent)
+	client.PostJSON("/shipping", shippingForm{Country: "IE", State: "", PostalCode: ""}).
+		AssertStatus(http.StatusNoContent)
 	client.PostJSON("/shipping", shippingForm{Country: "Belgique", PostalCode: "10000"}).
 		AssertStatus(http.StatusUnprocessableEntity).AssertInvalid("postal_code")
+	client.PostJSON("/shipping", shippingForm{Country: "US", State: "", PostalCode: "80202"}).
+		AssertStatus(http.StatusUnprocessableEntity).AssertInvalid("state")
 	client.PostJSON("/shipping", shippingForm{Country: "US", State: "CO", PostalCode: "80202"}).
 		AssertStatus(http.StatusNoContent)
 	client.PostJSON("/shipping", map[string]any{"country": "BE", "state": "", "postal_code": 1000}).
 		AssertStatus(http.StatusUnprocessableEntity).AssertInvalid("postal_code")
+}
+
+func TestConfigRejectsUnresolvableLocales(t *testing.T) {
+	cfg := laraveladdressing.DefaultConfig()
+	cfg.Locale = "zz"
+	cfg.FallbackLocale = "qq"
+	if err := cfg.Validate(); err == nil {
+		t.Fatal("expected unresolvable locales to fail Config.Validate")
+	}
+}
+
+func TestAdministrativeAreasSelectHelpers(t *testing.T) {
+	svc := laraveladdressing.NewService()
+	us, ok := svc.Country("US")
+	if !ok {
+		t.Fatal("expected US country")
+	}
+	areas := us.AdministrativeAreas()
+	opts := laraveladdressing.AdministrativeAreasToSelectOptions(areas)
+	if len(opts) != len(areas) || len(opts) == 0 {
+		t.Fatalf("len(opts) = %d, want %d", len(opts), len(areas))
+	}
+	m := laraveladdressing.AdministrativeAreasToSelectMap(areas)
+	if m["PA"] != "Pennsylvania" {
+		t.Fatalf("map[PA] = %q, want Pennsylvania", m["PA"])
+	}
 }

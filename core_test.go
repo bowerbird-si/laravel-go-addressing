@@ -264,3 +264,72 @@ func TestEmbeddedPostalPatternsCompile(t *testing.T) {
 		}
 	}
 }
+
+func TestFormatterMultilineAndUnicodeUppercase(t *testing.T) {
+	addr := NewAddress().
+		WithCountryCode("BE").
+		WithGivenName("Jane").
+		WithFamilyName("Van Placeholder").
+		WithAddressLine1("Example\n\n Suite").
+		WithPostalCode("1000").
+		WithLocality("Straße")
+
+	textOut, err := NewDefaultFormatter().Format(addr, WithHTML(false), WithLocale("en"))
+	if err != nil {
+		t.Fatalf("DefaultFormatter text: %v", err)
+	}
+	wantText := "Jane Van Placeholder\nExample\nSuite\n1000 Straße\nBelgium"
+	if textOut != wantText {
+		t.Fatalf("multiline text = %q, want %q", textOut, wantText)
+	}
+
+	htmlOut, err := NewDefaultFormatter().Format(addr, WithHTML(true), WithLocale("en"))
+	if err != nil {
+		t.Fatalf("DefaultFormatter html: %v", err)
+	}
+	wantHTML := "<p translate=\"no\">\n<span class=\"given-name\">Jane</span> <span class=\"family-name\">Van Placeholder</span><br>\n<span class=\"address-line1\">Example<br>\nSuite</span><br>\n<span class=\"postal-code\">1000</span> <span class=\"locality\">Straße</span><br>\n<span class=\"country\">Belgium</span>\n</p>"
+	if htmlOut != wantHTML {
+		t.Fatalf("multiline html = %q, want %q", htmlOut, wantHTML)
+	}
+
+	label, err := NewPostalLabelFormatter().Format(addr, WithOriginCountry("BE"), WithLocale("de"))
+	if err != nil {
+		t.Fatalf("PostalLabelFormatter: %v", err)
+	}
+	wantLabel := "Jane Van Placeholder\nExample\nSuite\n1000 STRASSE"
+	if label != wantLabel {
+		t.Fatalf("postal label = %q, want %q", label, wantLabel)
+	}
+}
+
+func TestValidateAddressCustomMessages(t *testing.T) {
+	addr := NewAddress().
+		WithCountryCode("BE").
+		WithAdministrativeArea("unused").
+		WithPostalCode("BAD")
+
+	violations := ValidateAddress(
+		addr,
+		WithNotBlankMessage("custom not blank"),
+		WithBlankMessage("custom blank"),
+		WithInvalidMessage("custom invalid"),
+	)
+	seen := map[ViolationKind]string{}
+	for _, v := range violations {
+		seen[v.Kind] = v.Message
+	}
+	if seen[ViolationNotBlank] != "custom not blank" || seen[ViolationBlank] != "custom blank" || seen[ViolationInvalid] != "custom invalid" {
+		t.Fatalf("unexpected custom messages: %#v", seen)
+	}
+}
+
+func TestPostalCodeRangeInclusiveUpperBound(t *testing.T) {
+	ok, err := MatchPostalCode("40", "10, 20, 30:40", "")
+	if err != nil || !ok {
+		t.Fatalf("expected inclusive upper bound 40 to match, got ok=%v err=%v", ok, err)
+	}
+	ok, err = MatchPostalCode("41", "10, 20, 30:40", "")
+	if err != nil || ok {
+		t.Fatalf("expected 41 outside 30:40 to fail, got ok=%v err=%v", ok, err)
+	}
+}

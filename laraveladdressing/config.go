@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"strings"
 	"unicode"
+
+	"github.com/bowerbird-si/laravel-go-addressing"
 )
 
 // Config holds PHP's addressing.routes settings and the locales the PHP
@@ -29,6 +31,9 @@ func DefaultConfig() Config {
 func (c Config) Validate() error {
 	if strings.TrimSpace(c.Locale) == "" || strings.TrimSpace(c.FallbackLocale) == "" {
 		return fmt.Errorf("%w: locale and fallback locale must be nonempty", ErrInvalidConfig)
+	}
+	if _, err := addressing.ResolveLocale(addressing.DefaultCountryRepository().AvailableLocales(), c.Locale, c.FallbackLocale); err != nil {
+		return fmt.Errorf("%w: neither locale %q nor fallback locale %q resolves to a bundled CLDR locale", ErrInvalidConfig, c.Locale, c.FallbackLocale)
 	}
 	prefix := strings.Trim(c.RoutePrefix, "/")
 	if !c.RoutesEnabled || prefix == "" {

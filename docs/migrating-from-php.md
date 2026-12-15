@@ -40,7 +40,7 @@ Map classes, methods, Laravel rules, config keys, and HTTP routes from `commerce
 | `Addressing::countries($locale)` | `laraveladdressing.Countries(ctx, locale...)` |
 | `Addressing::countryByName($name)` | `laraveladdressing.CountryByName(ctx, name, locale...)` |
 | `Addressing::findCountry($input)` | `laraveladdressing.FindCountry(ctx, input, locale...)` |
-| `$country->administrativeAreas()->toSelectArray()` | `laraveladdressing.SubdivisionsToSelectOptions(...)` / `ToSelectMap(...)` |
+| `$country->administrativeAreas()->toSelectArray()` | `laraveladdressing.AdministrativeAreasToSelectOptions(...)` / `AdministrativeAreasToSelectMap(...)` |
 | `'country'`, `'country_code'`, `'country_name'` | `CountryRule()`, `CountryCodeRule()`, `CountryNameRule()` |
 | `'administrative_area'`, `'administrative_area_code'`, `'administrative_area_name'` | `AdministrativeAreaRule(...)`, `AdministrativeAreaCodeRule(...)`, `AdministrativeAreaNameRule(...)` |
 | `'postal_code:country,state'` | `PostalCodeRule("country", "state")` |
@@ -83,10 +83,12 @@ belgium, ok := laraveladdressing.CountryOf(ctx, "be", "fr")
 
 ## Differences from PHP
 
-All 36 abilities in [`parity.toml`](../parity.toml) are covered against 255 shared PHP 8.5 fixtures. Note these deliberate Go-side improvements and runtime differences:
+All 44 abilities in [`parity.toml`](../parity.toml) are accounted for (37 covered against 256 shared PHP 8.5 fixtures, 7 deliberately diverged):
 
-- **Per-call locale caching:** `galahad/laravel-addressing` 4.0.0 caches countries in a single map keyed only by country code, ignoring `$locale` on later calls. `laraveladdressing.Service` caches per resolved locale, so `Country("BE", "fr")` and `Country("BE", "nl")` return `"Belgique"` and `"België"` accurately in any order.
-- **Subdivision equality:** `laraveladdressing.Subdivision.Is` compares the subdivision code, country, and parent chain properly (PHP's `Subdivision::is` has a `! $this->getCode() === $subdivision->getCode()` operator-precedence bug).
-- **Postal-code patterns on v2.4.0:** `galahad/laravel-addressing` 4.0.0 targets `commerceguys/addressing` 1.x (`PatternType::START` vs unanchored `FULL`). Both our core and adapter run on `commerceguys/addressing` v2.4.0, where all 36 subdivision patterns and 181 country format patterns are full-string patterns matched with Go's linear-time RE2 regex engine.
-- **RE2 regular expressions:** `MatchPostalCode` accepts PCRE-style `/pattern/flags` strings (`i`, `m`, `s`, `u`), compiled with Go's `regexp` (RE2). PCRE-only constructs such as lookarounds or backreferences return `addressing.ErrInvalidPattern`.
-- **Application locale configuration:** `go.laravel.com` v0.3.0 does not yet expose typed `app.locale` fields on `config.Config`, so `laraveladdressing.Package` reads `APP_LOCALE` and `APP_FALLBACK_LOCALE` (with `ADDRESSING_LOCALE` and `ADDRESSING_FALLBACK_LOCALE` overrides).
+- **Postal-code patterns on v2.4.0 (`laravel.rule.postal-code.pattern-type`):** `galahad/laravel-addressing` 4.0.0 targets `commerceguys/addressing` 1.x (`PatternType::START` vs unanchored `FULL`). Both our core and adapter run on `commerceguys/addressing` v2.4.0, where `PatternType` was removed and all 217 country and subdivision patterns are anchored full-string matches (so Belgian `PostalCodeRule` rejects `"10000"`, `"A1000"`, and non-strings).
+- **Subdivision equality (`laravel.subdivision-entity.equality`):** `laraveladdressing.Subdivision.Is` compares the subdivision code, country, and parent chain properly (fixing PHP's `! $this->getCode() === $subdivision->getCode()` operator-precedence bug).
+- **Per-call locale lookup (`laravel.locale-cache`):** `galahad/laravel-addressing` 4.0.0 caches countries in a single map keyed only by country code, ignoring `$locale` on later calls. `laraveladdressing.Service` caches the default country list and resolves other requested locales on demand, so `Country("BE", "fr")` and `Country("BE", "nl")` return `"Belgique"` and `"België"` accurately in any order.
+- **Application locale configuration (`laravel.config.app-locale`):** `go.laravel.com` v0.3.0 does not yet expose typed `app.locale` fields on `config.Config`, so `laraveladdressing.Package` reads `APP_LOCALE` and `APP_FALLBACK_LOCALE` (with `ADDRESSING_LOCALE` and `ADDRESSING_FALLBACK_LOCALE` overrides).
+- **Typed slices instead of mutable collections (`laravel.collections.mutable-and-macros`):** Go returns typed slices (`[]*Country`, `[]*AdministrativeArea`, `[]*Subdivision`) with select helpers (`ToSelectOptions`, `AdministrativeAreasToSelectOptions`, `SubdivisionsToSelectOptions`; call `area.Subdivision()` when converting an `*AdministrativeArea` to `*Subdivision`) rather than mutable `Illuminate\Support\Collection` subclasses or runtime `Macroable`.
+- **Embedded datasets (`core.repositories.custom-data-paths`):** Data bundles are embedded and decoded lazily from gzip-compressed JSON instead of loading from a filesystem `$definitionPath`; customize lookups via `CountryRepositoryInterface`, `AddressFormatRepositoryInterface`, and `SubdivisionRepositoryInterface`.
+- **RE2 regular expressions (`postal-code.helper.pcre-limits`):** `MatchPostalCode` accepts PCRE-style `/pattern/flags` strings (`i`, `m`, `s`, `u`), compiled with Go's linear-time `regexp` (RE2) engine. PCRE-only constructs such as lookarounds or backreferences return `addressing.ErrInvalidPattern`.

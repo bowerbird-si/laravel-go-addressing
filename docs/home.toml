@@ -4,7 +4,7 @@ install = "go get github.com/bowerbird-si/laravel-go-addressing"
 
 [[feature]]
 title = "Framework-free Go core"
-text = "The root addressing package imports only the Go standard library, with 362 KB of gzip-compressed data decoded lazily on first use."
+text = "The root addressing package imports only the Go standard library, with 351 KB of gzip-compressed data decoded lazily on first use."
 
 [[feature]]
 title = "256 countries in 148 CLDR locales"

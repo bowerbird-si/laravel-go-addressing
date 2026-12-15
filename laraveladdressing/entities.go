@@ -253,3 +253,21 @@ func SubdivisionsToSelectMap(subdivisions []*Subdivision) map[string]string {
 	}
 	return options
 }
+
+// AdministrativeAreasToSelectOptions mirrors PHP AdministrativeAreaCollection::toSelectArray in input order.
+func AdministrativeAreasToSelectOptions(areas []*AdministrativeArea) []SelectOption {
+	options := make([]SelectOption, 0, len(areas))
+	for _, area := range areas {
+		options = append(options, SelectOption{Code: area.Code(), Name: area.Name()})
+	}
+	return options
+}
+
+// AdministrativeAreasToSelectMap mirrors PHP AdministrativeAreaCollection::toSelectArray as an unordered Go map.
+func AdministrativeAreasToSelectMap(areas []*AdministrativeArea) map[string]string {
+	options := make(map[string]string, len(areas))
+	for _, area := range areas {
+		options[area.Code()] = area.Name()
+	}
+	return options
+}

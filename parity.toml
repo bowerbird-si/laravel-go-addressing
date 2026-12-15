@@ -10,8 +10,8 @@ license = "MIT"
 url = "https://github.com/glhd/laravel-addressing"
 
 [fixtures]
-count = 255
-source = "github.com/bowerbird-si/laravel-rust-addressing@a634b1b4ff401cda3e77b26ce61e833b1bcdc48c:conformance/fixtures"
+count = 256
+source = "github.com/bowerbird-si/laravel-rust-addressing@ad3c05bafdce72df678efc98c6314c84f0337928:conformance/fixtures"
 path = "testdata/conformance"
 
 [parity]
@@ -426,3 +426,63 @@ tests = [
     "laraveladdressing/package_test.go::TestRoutesCustomPrefixAndDisabled",
     "testdata/conformance/laravel.json#laravel:config:defaults",
 ]
+
+[[ability]]
+id = "laravel.rule.postal-code.pattern-type"
+upstream = "Galahad\\LaravelAddressing\\Support\\Validation\\Rules\\PostalCodeRule: v1.4 PatternType::START prefix mode and unanchored regexes"
+status = "diverged"
+core = false
+reason = "Both core and adapter use commerceguys/addressing v2.4.0 data where PatternType was removed and all 217 country and subdivision postal-code patterns are anchored full-string matches."
+
+[[ability]]
+id = "laravel.subdivision-entity.equality"
+upstream = "Galahad\\LaravelAddressing\\Entity\\Subdivision::is(): PHP operator-precedence bug (!$this->getCode() === $subdivision->getCode())"
+status = "diverged"
+core = false
+reason = "Subdivision.Is fixes PHP's operator-precedence bug by comparing code, country, and parent path properly."
+
+[[ability]]
+id = "laravel.locale-cache"
+upstream = "Galahad\\LaravelAddressing\\LaravelAddressing::country() / countries(): caches first locale per country code"
+status = "diverged"
+core = false
+reason = "Service honors the requested locale on every lookup rather than sticking to the first cached locale."
+
+[[ability]]
+id = "laravel.config.app-locale"
+upstream = "AddressingServiceProvider: reads config('app.locale') and config('app.fallback_locale')"
+status = "diverged"
+core = false
+reason = "go.laravel.com v0.3.0 has no typed app.locale fields yet (laravel/go-framework#640); Package reads APP_LOCALE and APP_FALLBACK_LOCALE with ADDRESSING_LOCALE and ADDRESSING_FALLBACK_LOCALE overrides."
+
+[[ability]]
+id = "laravel.routes.named-and-empty-json"
+upstream = "AddressingServiceProvider named routes (galahad.addressing.*) and empty PHP array JSON encoding (\"options\":[])"
+status = "covered"
+core = false
+tests = [
+    "laraveladdressing/conformance_test.go::TestLaravelMatchesPHPFixtures",
+    "laraveladdressing/package_test.go::TestRoutesCustomPrefixAndDisabled",
+    "testdata/conformance/laravel.json#laravel:route:admin-areas-be-empty",
+]
+
+[[ability]]
+id = "laravel.collections.mutable-and-macros"
+upstream = "CountryCollection/SubdivisionCollection Illuminate Collection mutators, ArrayAccess and LaravelAddressing Macroable"
+status = "diverged"
+core = false
+reason = "Go returns typed slices ([]*Country, []*AdministrativeArea, []*Subdivision) with select helpers (ToSelectOptions, AdministrativeAreasToSelectOptions, SubdivisionsToSelectOptions) instead of mutable Illuminate Collection subclasses or runtime Macroable."
+
+[[ability]]
+id = "core.repositories.custom-data-paths"
+upstream = "CountryRepository/SubdivisionRepository filesystem $definitionPath, repository interfaces and public array constructors"
+status = "diverged"
+core = false
+reason = "Data bundles are embedded and decoded lazily from gzip-compressed JSON for zero runtime filesystem I/O; callers customize behaviour via CountryRepositoryInterface, AddressFormatRepositoryInterface, and SubdivisionRepositoryInterface."
+
+[[ability]]
+id = "postal-code.helper.pcre-limits"
+upstream = "CommerceGuys\\Addressing\\PostalCodeHelper::match(): full PCRE engine including lookarounds, backreferences and $-before-newline"
+status = "diverged"
+core = false
+reason = "MatchPostalCode uses Go's linear-time RE2 regexp engine to avoid backtracking DoS; PCRE-only lookarounds and backreferences return ErrInvalidPattern."

@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 )
 
@@ -168,7 +169,7 @@ func formatAddress(addr Address, config formatterConfig, postal bool) (string, e
 
 	if postal {
 		for _, field := range format.definition.UppercaseFields {
-			values[field] = strings.ToUpper(values[field])
+			values[field] = unicodeUpper(values[field])
 		}
 		if addr.CountryCode == config.originCountry {
 			country = ""
@@ -183,7 +184,7 @@ func formatAddress(addr Address, config formatterConfig, postal bool) (string, e
 			if country != english[addr.CountryCode] {
 				country += " - " + english[addr.CountryCode]
 			}
-			country = strings.ToUpper(country)
+			country = unicodeUpper(country)
 		}
 	}
 
@@ -192,7 +193,7 @@ func formatAddress(addr Address, config formatterConfig, postal bool) (string, e
 	for _, field := range format.used {
 		replacements["%"+string(field)] = renderField(values[field], field.CSSClass(), config.html)
 	}
-	output := insertValues(template, replacements)
+	output := cleanupOutput(insertValues(template, replacements))
 	if config.html {
 		output = htmlNewline.ReplaceAllStringFunc(output, func(lineBreak string) string { return "<br>" + lineBreak })
 		output = "<" + config.tag + " " + renderAttributes(config.attributes) + ">\n" + output + "\n</" + config.tag + ">"
@@ -262,12 +263,58 @@ func insertValues(template string, replacements map[string]string) string {
 			consume(line[token[0]:token[1]])
 			pos = token[1]
 		}
-		text := excessSpace.ReplaceAllString(strings.Trim(rendered.String(), " -,"), " ")
+		lines = append(lines, rendered.String())
+	}
+	return strings.Join(lines, "\n")
+}
+
+// cleanupOutput mirrors PHP DefaultFormatter::cleanupOutput: trims punctuation,
+// collapses repeated horizontal whitespace on each line, and drops empty lines.
+func cleanupOutput(output string) string {
+	var lines []string
+	for line := range strings.SplitSeq(output, "\n") {
+		text := excessSpace.ReplaceAllString(strings.Trim(line, " -,"), " ")
 		if !phpEmpty(text) {
 			lines = append(lines, text)
 		}
 	}
 	return strings.Join(lines, "\n")
+}
+
+// unicodeUpper matches PHP mb_strtoupper(..., 'UTF-8') for unconditional
+// multi-rune Unicode SpecialCasing uppercase mappings (such as 'ß' -> "SS").
+func unicodeUpper(value string) string {
+	var out strings.Builder
+	out.Grow(len(value))
+	for _, r := range value {
+		if special, ok := specialUppercase[r]; ok {
+			out.WriteString(special)
+			continue
+		}
+		out.WriteRune(unicode.ToUpper(r))
+	}
+	return out.String()
+}
+
+var specialUppercase = map[rune]string{
+	'\u00df': "SS",
+	'\u0149': "\u02bcN",
+	'\u01f0': "J\u030c",
+	'\u0390': "\u0399\u0308\u0301",
+	'\u03b0': "\u03a5\u0308\u0301",
+	'\u0587': "\u0535\u0552",
+	'\u1e96': "H\u0331",
+	'\u1e97': "T\u0308",
+	'\u1e98': "W\u030a",
+	'\u1e99': "Y\u030a",
+	'\u1e9a': "A\u02be",
+	'\ufb00': "FF",
+	'\ufb01': "FI",
+	'\ufb02': "FL",
+	'\ufb03': "FFI",
+	'\ufb04': "FFL",
+	'\ufb05': "ST",
+	'\ufb06': "ST",
 }
 
 // stripTags preserves ordinary text, removing tags, remarks and processing instructions.
@@ -281,19 +328,36 @@ func stripTags(value string) string {
 		case value[i] == 0:
 		case value[i] != '<' || (i+1 < len(value) && strings.ContainsRune(" \t\r\n\f\v", rune(value[i+1]))):
 			rendered.WriteByte(value[i])
+		case strings.HasPrefix(value[i:], "<!-->"):
+			i += 4
+		case strings.HasPrefix(value[i:], "<!--->"):
+			i += 5
 		case strings.HasPrefix(value[i:], "<!--"):
 			end := strings.Index(value[i+4:], "-->")
 			if end < 0 {
 				return rendered.String()
 			}
 			i += 4 + end + 2
-		case strings.HasPrefix(value[i:], "<?"):
+		case isPHPProcessingTag(value[i:]):
 			i = endTag(value, i+2, true)
 		default:
 			i = endTag(value, i+1, false)
 		}
 	}
 	return rendered.String()
+}
+
+func isPHPProcessingTag(s string) bool {
+	if strings.HasPrefix(s, "<?=") {
+		return true
+	}
+	if len(s) >= 5 && strings.EqualFold(s[:5], "<?php") {
+		if len(s) == 5 {
+			return true
+		}
+		return strings.ContainsRune(" \t\r\n\f\v", rune(s[5]))
+	}
+	return false
 }
 
 func endTag(value string, start int, instruction bool) int {

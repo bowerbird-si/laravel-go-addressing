@@ -49,7 +49,7 @@ func Replay[T any](t *testing.T, path string, check func(*testing.T, T)) int {
 	return len(seen)
 }
 
-const TotalCases = 255
+const TotalCases = 256
 
 // CheckCount verifies one suite's replay count against its fixture file and
 // verifies that the eight suites together account for the manifest's total.

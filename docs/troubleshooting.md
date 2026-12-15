@@ -34,13 +34,13 @@ Diagnose common sentinel errors, locale fallbacks, postal-code regex rejections,
 
 **Fix:** Keep the default fallback locale (`"en"`) or set `WithFallbackLocale("en")` so unsupported locales fall back cleanly.
 
-## Optional blank postal code or state fails or skips unexpectedly on HTTP forms
+## Non-string JSON values fail `AdministrativeAreaRule` or `PostalCodeRule`
 
-**Symptom:** Submitting an empty string for an optional field like an Irish county or postal code behaves differently across HTTP requests and direct `validation.For` calls.
+**Symptom:** Submitting a JSON payload such as `{"country": "BE", "postal_code": 1000}` (numeric instead of string) returns HTTP 422 on `postal_code`.
 
-**Cause:** Laravel for Go's `ConvertEmptyStrings` middleware converts blank form strings to `nil`, and non-implicit validation rules are skipped on missing/null/blank values unless paired with `rule.Required`. When non-string values (such as slices or maps) are passed to field rules, they fail validation.
+**Cause:** All seven field rules require string values (or omitted/`null` blank values normalized by Laravel's default `ConvertEmptyStrings` middleware when the field is optional for that country, such as `state` in Belgium or `postal_code` in Ireland). Non-string JSON types (numbers, booleans, arrays, objects) are rejected, and blank values fail when the country's address format marks the field required (such as US `state` or `postal_code`).
 
-**Fix:** Bind string fields on your form struct, attach `rule.Required` only when the field is unconditionally required, and let `AdministrativeAreaRule` / `PostalCodeRule` enforce country-specific requirements when non-empty values are supplied.
+**Fix:** Send postal codes and administrative areas as JSON strings (for example `"1000"`). No changes to Laravel's default `ConvertEmptyStrings` middleware are needed.
 
 ## `laraveladdressing.From(ctx)` panics
 

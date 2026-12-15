@@ -185,7 +185,7 @@ func (r AdministrativeAreaValidationRule) Validate(ctx context.Context, field va
 		if areaType := country.AdministrativeAreaLabel(); areaType != "" {
 			label = areaType
 		}
-		if input, ok := field.Value.(string); ok && r.matches(country, input) {
+		if input, ok := optionalStringValue(field.Value); ok && r.matches(country, input) {
 			return nil
 		}
 	}
@@ -279,11 +279,19 @@ func (r PostalCodeValidationRule) Validate(ctx context.Context, field validation
 		if postalType := format.PostalCodeType(); postalType != "" {
 			label = string(postalType)
 		}
-		if input, ok := field.Value.(string); ok && r.matches(field, country, format, input) {
+		if input, ok := optionalStringValue(field.Value); ok && r.matches(field, country, format, input) {
 			return nil
 		}
 	}
 	return r.settings.fail(field, svc, "postal_code", label)
+}
+
+func optionalStringValue(v any) (string, bool) {
+	if v == nil {
+		return "", true
+	}
+	s, ok := v.(string)
+	return s, ok
 }
 
 func (r PostalCodeValidationRule) matches(field validation.Field, country *Country, format addressing.AddressFormat, input string) bool {

@@ -46,10 +46,28 @@ func ValidateCountry(code string) error {
 type ValidateOption func(*validationConfig)
 
 type validationConfig struct {
-	overrides    FieldOverrides
-	postalCode   bool
-	formats      AddressFormatRepositoryInterface
-	subdivisions SubdivisionRepositoryInterface
+	overrides       FieldOverrides
+	postalCode      bool
+	formats         AddressFormatRepositoryInterface
+	subdivisions    SubdivisionRepositoryInterface
+	blankMessage    string
+	notBlankMessage string
+	invalidMessage  string
+}
+
+// WithBlankMessage sets PHP AddressFormatConstraint::$blankMessage.
+func WithBlankMessage(message string) ValidateOption {
+	return func(c *validationConfig) { c.blankMessage = message }
+}
+
+// WithNotBlankMessage sets PHP AddressFormatConstraint::$notBlankMessage.
+func WithNotBlankMessage(message string) ValidateOption {
+	return func(c *validationConfig) { c.notBlankMessage = message }
+}
+
+// WithInvalidMessage sets PHP AddressFormatConstraint::$invalidMessage.
+func WithInvalidMessage(message string) ValidateOption {
+	return func(c *validationConfig) { c.invalidMessage = message }
 }
 
 // WithFieldOverrides sets PHP AddressFormatConstraint::$fieldOverrides, for example to hide organization.
@@ -80,7 +98,14 @@ func ValidateAddress(addr Address, opts ...ValidateOption) []Violation {
 	if addr.CountryCode == "" {
 		return nil
 	}
-	config := validationConfig{postalCode: true, formats: DefaultAddressFormatRepository(), subdivisions: DefaultSubdivisionRepository()}
+	config := validationConfig{
+		postalCode:      true,
+		formats:         DefaultAddressFormatRepository(),
+		subdivisions:    DefaultSubdivisionRepository(),
+		blankMessage:    "This value should be blank",
+		notBlankMessage: "This value should not be blank",
+		invalidMessage:  "This value is invalid.",
+	}
 	for _, opt := range opts {
 		if opt != nil {
 			opt(&config)
@@ -99,12 +124,12 @@ func ValidateAddress(addr Address, opts ...ValidateOption) []Violation {
 	}
 	for _, field := range RequiredFieldsWithOverrides(format, config.overrides) {
 		if phpEmpty(values[field]) {
-			add(field, ViolationNotBlank, "This value should not be blank")
+			add(field, ViolationNotBlank, config.notBlankMessage)
 		}
 	}
 	for _, field := range addressFields {
 		if !used(field) && !phpEmpty(values[field]) {
-			add(field, ViolationBlank, "This value should be blank")
+			add(field, ViolationBlank, config.blankMessage)
 		}
 	}
 
@@ -118,7 +143,7 @@ func ValidateAddress(addr Address, opts ...ValidateOption) []Violation {
 		}
 		sub, err := config.subdivisions.Get(value, parents)
 		if err != nil || sub == nil {
-			add(field, ViolationInvalid, "This value is invalid.")
+			add(field, ViolationInvalid, config.invalidMessage)
 			break
 		}
 		if p := sub.PostalCodePattern(); !subdivisionPattern && !phpEmpty(p) {
@@ -130,7 +155,7 @@ func ValidateAddress(addr Address, opts ...ValidateOption) []Violation {
 		parents = append(parents, value)
 	}
 	if config.postalCode && used(FieldPostalCode) && !phpEmpty(addr.PostalCode) && !phpEmpty(pattern) && !matchesFullPostalCode(addr.PostalCode, pattern) {
-		add(FieldPostalCode, ViolationInvalid, "This value is invalid.")
+		add(FieldPostalCode, ViolationInvalid, config.invalidMessage)
 	}
 	return violations
 }
