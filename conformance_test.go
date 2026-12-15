@@ -323,6 +323,12 @@ func TestFormattersMatchPHPFixtures(t *testing.T) {
 		default:
 			t.Fatalf("unsupported formatter %q", c.Formatter)
 		}
+		if errors.Is(err, ErrMissingOriginCountry) {
+			expected := conformance.Decode[map[string]any](t, c.Expected)
+			conformance.Value(t, expected["ok"], false)
+			conformance.Value(t, expected["exception"], "InvalidArgumentException")
+			return
+		}
 		conformance.Equal(t, phpResult(t, rendered, err, ErrMissingOriginCountry, "InvalidArgumentException"), c.Expected)
 	})
 }

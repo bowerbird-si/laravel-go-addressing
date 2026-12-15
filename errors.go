@@ -22,7 +22,7 @@ var (
 	// ErrInvalidZone reports an invalid PHP Zone or ZoneTerritory definition, such as a missing country.
 	ErrInvalidZone = errors.New("invalid zone")
 	// ErrMissingOriginCountry reports an empty origin_country in PHP PostalLabelFormatter.
-	ErrMissingOriginCountry = errors.New("The origin_country option can't be empty.")
+	ErrMissingOriginCountry = errors.New("origin_country option cannot be empty")
 	// ErrInvalidPattern reports a postal rule such as "/[/" that cannot be compiled.
 	ErrInvalidPattern = errors.New("invalid postal code pattern")
 	// ErrInvalidOption reports an unsupported formatter option, such as origin_country on DefaultFormatter.
