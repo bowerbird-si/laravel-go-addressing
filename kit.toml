@@ -13,7 +13,7 @@ kind = "port"
 # MIT code; address formats & subdivisions under CC-BY-4.0; CLDR v48 country data under Unicode-3.0 (see NOTICE).
 license = "MIT AND CC-BY-4.0 AND Unicode-3.0"
 description = "Go port of galahad/laravel-addressing and commerceguys/addressing: postal address formats, subdivisions, zones, formatting, validation rules, and JSON routes. Community package, not affiliated with Laravel."
-status = "pre-release"          # pre-release until the first release, then alpha | beta | stable
+status = "alpha"                # pre-release until the first release, then alpha | beta | stable
 laravel = true
 maintenance = "active"          # active | maintenance | unmaintained
 security_sensitive = false
@@ -21,7 +21,7 @@ trust_line = false              # the maintainers' decision; shows the trust lin
 used_in_bowerbird = false       # true only when Bowerbird runs it
 
 [readme]
-listed = false                  # true once the package's listing on oss.bowerbird.si is approved; the site lists only packages with true
+listed = true                  # true once the package's listing on oss.bowerbird.si is approved; the site lists only packages with true
 scorecard_badge = false         # true once an OpenSSF Scorecard report is published
 # twin = "goblade"       # optional, for Rust and Go packages with different names
 
