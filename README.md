@@ -65,13 +65,20 @@ Every ability is listed in [`parity.toml`](https://github.com/bowerbird-si/larav
 
 ## Differences from PHP
 
-- Each country lookup honors its requested locale, including lookups after the default list is loaded.
-- Subdivision equality checks the subdivision's code and parent path as well as its country.
-- The administrative areas route returns `"options": {}` for countries with no predefined areas. PHP returns `"options": []`. The Go route uses an object for every country.
+- Each country lookup honors its requested locale, including lookups after the default list is loaded (PHP's `galahad/laravel-addressing` 4.0.0 caches countries in a single locale map).
+- `laraveladdressing.Subdivision.Is` compares the subdivision code, country, and parent chain properly (fixing PHP's `! $this->getCode() === $subdivision->getCode()` precedence bug).
+- Both the core and Laravel adapter run on `commerceguys/addressing` v2.4.0's full-string postal-code patterns using Go's linear-time RE2 regex engine; PCRE-only expressions in custom zone rules return `addressing.ErrInvalidPattern`.
+- Because `go.laravel.com` v0.3.0 has no typed app locale fields yet, `laraveladdressing` reads `APP_LOCALE` and `APP_FALLBACK_LOCALE` (with `ADDRESSING_LOCALE` and `ADDRESSING_FALLBACK_LOCALE` overrides).
 
 ## Installation and configuration
 
-See the [guide](https://github.com/bowerbird-si/laravel-go-addressing/blob/main/docs/index.md).
+Install the module:
+
+```sh
+go get github.com/bowerbird-si/laravel-go-addressing
+```
+
+Use the root `addressing` package in any Go program (standard library only), or register `laraveladdressing.New()` in `laravel.Options.Packages` on Laravel for Go v0.3.0. See the [getting started guide](docs/getting-started.md) and [Laravel integration guide](docs/laravel.md).
 
 ## Compatibility
 
@@ -82,7 +89,7 @@ See the [guide](https://github.com/bowerbird-si/laravel-go-addressing/blob/main/
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-50 tests · 255 PHP fixtures (counted by `kit readme`)
+55 tests · 255 PHP fixtures (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->
@@ -100,7 +107,7 @@ sure, open an issue first.
 
 ## Credits
 
-Based on [commerceguys/addressing](https://github.com/commerceguys/addressing). Its licence notice is in [NOTICE](NOTICE).
+Based on [`galahad/laravel-addressing`](https://github.com/glhd/laravel-addressing) 4.0.0 and [`commerceguys/addressing`](https://github.com/commerceguys/addressing) v2.4.0, with country metadata derived from [Unicode CLDR](https://github.com/unicode-org/cldr-json) v48 and address formats and subdivisions originally derived from Google's Address Data Service. All third-party notices and data licences are kept in [NOTICE](NOTICE) and [LICENSES/](LICENSES/).
 
 ## Status and licence
 

@@ -1,0 +1,60 @@
+tagline = "Go port of galahad/laravel-addressing and commerceguys/addressing: formats, subdivisions, zones, validation, and routes"
+lead = "Look up 256 countries across 148 CLDR locales, inspect 206 country address formats and 12,153 hierarchical subdivisions, format HTML and UPU postal labels, match postal-code zones, and validate address forms or serve JSON pickers on Laravel for Go. The core package uses only the Go standard library and embeds compressed data lazily."
+install = "go get github.com/bowerbird-si/laravel-go-addressing"
+
+[[feature]]
+title = "Framework-free Go core"
+text = "The root addressing package imports only the Go standard library, with 362 KB of gzip-compressed data decoded lazily on first use."
+
+[[feature]]
+title = "256 countries in 148 CLDR locales"
+text = "Look up localized country names in CLDR collation order, ISO three-letter and numeric codes, currency codes, and IANA timezones."
+
+[[feature]]
+title = "Address formats and subdivisions"
+text = "Read 206 country formats (with ZZ fallback), 12,153 subdivisions up to three levels deep, and 1,294 legacy subdivision migrations."
+
+[[feature]]
+title = "HTML, plain-text, and UPU postal labels"
+text = "Format addresses in destination layout with local script ordering, HTML escaping, uppercase rules, postal prefixes, and transit country lines."
+
+[[feature]]
+title = "Postal-code rules and shipping zones"
+text = "Match addresses against country, subdivision, RE2 regex, and numeric-range postal rules without expanding ranges into memory."
+
+[[feature]]
+title = "Laravel for Go validation and routes"
+text = "Register seven cross-field validation rules (en and pt-br messages), full Address validation, and ordered JSON endpoints for pickers."
+
+[[example]]
+title = "Format a Belgian postal label"
+code = """addr := addressing.NewAddress().
+	WithCountryCode("BE").
+	WithGivenName("Jane").
+	WithFamilyName("Van Placeholder").
+	WithAddressLine1("Rue de l'Exemple 10").
+	WithPostalCode("1000").
+	WithLocality("Exemple")
+
+label, _ := addressing.NewPostalLabelFormatter().Format(
+	addr,
+	addressing.WithOriginCountry("NL"),
+	addressing.WithLocale("nl"),
+)
+fmt.Println(label)"""
+
+[[example]]
+title = "Validate a Laravel for Go address form"
+code = """type ShippingForm struct {
+	Country    string `json:"country"`
+	State      string `json:"state"`
+	PostalCode string `json:"postal_code"`
+}
+
+func (f *ShippingForm) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.Country, rule.Required, laraveladdressing.CountryRule()),
+		rule.Field(&f.State, laraveladdressing.AdministrativeAreaRule("country")),
+		rule.Field(&f.PostalCode, laraveladdressing.PostalCodeRule("country", "state")),
+	)
+}"""
