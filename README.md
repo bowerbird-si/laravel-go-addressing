@@ -67,7 +67,9 @@ Every ability is listed in [`parity.toml`](https://github.com/bowerbird-si/larav
 
 ## Differences from PHP
 
-None yet. Every deliberate difference is listed here, with its reason.
+- Each country lookup honors its requested locale, including lookups after the default list is loaded.
+- Subdivision equality checks the subdivision's code and parent path as well as its country.
+- The administrative areas route returns `"options": {}` for countries with no predefined areas. PHP returns `"options": []`. The Go route uses an object for every country.
 
 ## Installation and configuration
 
@@ -78,11 +80,11 @@ See the [guide](https://github.com/bowerbird-si/laravel-go-addressing/blob/main/
 <!-- kit:compatibility -->
 | Module | Framework | Lowest supported | Latest tested | Go |
 | --- | --- | --- | --- | --- |
-| `github.com/bowerbird-si/laravel-go-addressing` | none | — | — | 1.27 |
+| `github.com/bowerbird-si/laravel-go-addressing` | `go.laravel.com` v0.3.0 | v0.3.0 | v0.3.0 | 1.27 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-22 tests · 0 PHP fixtures (counted by `kit readme`)
+39 tests · 0 PHP fixtures (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->
