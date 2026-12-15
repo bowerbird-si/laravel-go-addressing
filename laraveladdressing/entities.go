@@ -95,7 +95,7 @@ func (c *Country) AdministrativeAreaOrFail(code string) (*AdministrativeArea, er
 	if area, ok := c.AdministrativeArea(code); ok {
 		return area, nil
 	}
-	return nil, fmt.Errorf("%w: %s/%s", ErrAdministrativeAreaNotFound, c.CountryCode(), code)
+	return nil, lookupError{ErrAdministrativeAreaNotFound, fmt.Sprintf("Unable to find administrative area '%s' in country '%s'.", code, c.CountryCode())}
 }
 
 // AdministrativeAreaByName mirrors PHP Country::administrativeAreaByName, e.g. for "colorado".

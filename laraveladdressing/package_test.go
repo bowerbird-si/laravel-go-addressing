@@ -188,7 +188,7 @@ func TestRoutesCustomPrefixAndDisabled(t *testing.T) {
 	client.Get("/countries").AssertOK()
 }
 
-// Decode object keys in wire order and require an object even when empty.
+// Decode object keys in wire order, with an empty list for no options.
 func decodeSelection(t *testing.T, body string) (string, string, []laraveladdressing.SelectOption) {
 	t.Helper()
 	var response struct {
@@ -198,6 +198,9 @@ func decodeSelection(t *testing.T, body string) (string, string, []laraveladdres
 	}
 	if err := json.Unmarshal([]byte(body), &response); err != nil {
 		t.Fatal(err)
+	}
+	if string(response.Options) == "[]" {
+		return response.Label, response.CountryCode, nil
 	}
 	dec := json.NewDecoder(strings.NewReader(string(response.Options)))
 	if token, err := dec.Token(); err != nil || token != json.Delim('{') {

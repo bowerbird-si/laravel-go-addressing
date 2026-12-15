@@ -55,6 +55,7 @@ func generate(upstream, zonetab, out string) (err error) {
 		}
 	}
 	subdivisions, count := subdivisionData(upstream)
+	updates, updateCount := subdivisionUpdates(upstream)
 	must(os.MkdirAll(out, 0755))
 	hashes := map[string]string{
 		"countries.json.gz": writeBundle(out, "countries.json.gz", countries),
@@ -62,7 +63,8 @@ func generate(upstream, zonetab, out string) (err error) {
 			Provenance  string
 			Definitions map[string]any
 		}{provenance, formats}),
-		"subdivisions.json.gz": writeBundle(out, "subdivisions.json.gz", subdivisions),
+		"subdivisions.json.gz":        writeBundle(out, "subdivisions.json.gz", subdivisions),
+		"subdivision_updates.json.gz": writeBundle(out, "subdivision_updates.json.gz", updates),
 	}
 	manifest := struct {
 		Upstream      string            `json:"upstream"`
@@ -75,7 +77,10 @@ func generate(upstream, zonetab, out string) (err error) {
 		SHA256        map[string]string `json:"sha256"`
 	}{
 		repository, version, commit, license, provenance, digest(zoneData),
-		map[string]int{"locales": len(countries.Names), "countries": len(countries.Metadata), "formats": len(formats), "subdivision_groups": len(subdivisions.Groups), "subdivisions": count},
+		map[string]int{
+			"locales": len(countries.Names), "countries": len(countries.Metadata), "formats": len(formats),
+			"subdivision_groups": len(subdivisions.Groups), "subdivisions": count, "subdivision_updates": updateCount,
+		},
 		hashes,
 	}
 	data, err := json.MarshalIndent(manifest, "", "  ")
@@ -180,11 +185,23 @@ func subdivisionData(upstream string) (subdivisions, int) {
 		}
 		result.Groups[key] = group
 	}
-	updater := phpTable(string(read(filepath.Join(upstream, "src/Subdivision/SubdivisionUpdater.php"))), "function getUpdateMap()", "return [")
-	encoded, err := json.Marshal(updater)
-	must(err)
-	must(json.Unmarshal(encoded, &result.Updates))
 	return result, count
+}
+
+func subdivisionUpdates(upstream string) (map[string]map[string]string, int) {
+	source := string(read(filepath.Join(upstream, "src/Subdivision/SubdivisionUpdater.php")))
+	table := phpTable(source, "function getUpdateMap()", "return [").(map[string]any)
+	updates := make(map[string]map[string]string, len(table))
+	count := 0
+	for country, rows := range table {
+		values := rows.(map[string]any)
+		updates[country] = make(map[string]string, len(values))
+		for old, newValue := range values {
+			updates[country][old] = newValue.(string)
+		}
+		count += len(values)
+	}
+	return updates, count
 }
 
 func orderedObject(data []byte, visit func(string, json.RawMessage)) {

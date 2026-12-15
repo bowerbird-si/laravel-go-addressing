@@ -39,7 +39,7 @@ func AdministrativeAreasHandler(svc *Service) web.Handler {
 		code := r.PathValue("country_code")
 		country, ok := svc.Country(code, r.URL.Query().Get("locale"))
 		if !ok {
-			return web.Abort(http.StatusNotFound)
+			return web.Abortf(http.StatusNotFound, "No country found for code '%s'", code)
 		}
 		areas := country.AdministrativeAreas()
 		options := make(orderedOptions, 0, len(areas))
@@ -64,9 +64,11 @@ type selection struct {
 
 type orderedOptions []SelectOption
 
-// MarshalJSON writes catalog order and always uses an object, including when
-// the list is empty. PHP's empty administrative area collection encodes as [].
+// MarshalJSON writes catalog order. PHP encodes an empty collection as [].
 func (options orderedOptions) MarshalJSON() ([]byte, error) {
+	if len(options) == 0 {
+		return []byte("[]"), nil
+	}
 	var body bytes.Buffer
 	body.WriteByte('{')
 	for i, option := range options {

@@ -114,7 +114,7 @@ func (s *Service) CountryOrFail(code string, locale ...string) (*Country, error)
 	if country, ok := s.Country(code, locale...); ok {
 		return country, nil
 	}
-	return nil, fmt.Errorf("%w: %q", ErrCountryNotFound, code)
+	return nil, lookupError{ErrCountryNotFound, fmt.Sprintf("Unable to find country '%s'.", code)}
 }
 
 // Countries returns a fresh slice in CLDR order, like PHP LaravelAddressing::countries("fr").

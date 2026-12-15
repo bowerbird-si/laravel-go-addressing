@@ -123,8 +123,7 @@ type subdivisionGroup struct {
 }
 
 type subdivisionCatalog struct {
-	Groups  map[string]subdivisionGroup
-	Updates map[string]map[string]string
+	Groups map[string]subdivisionGroup
 }
 
 var (
@@ -238,20 +237,24 @@ func (r *SubdivisionRepository) GetOrderedList(parents []string, locale ...strin
 	return result, nil
 }
 
-// UpdateSubdivisionValue updates legacy subdivision values, like PHP SubdivisionUpdater::updateValue("TW", "Taipei City").
+var subdivisionUpdates = sync.OnceValue(func() map[string]map[string]string {
+	return readBundle[map[string]map[string]string]("subdivision_updates.json.gz")
+})
+
+// UpdateSubdivisionValue updates legacy values, like PHP SubdivisionUpdater::updateValue("JP", "Tokyo"), which returns "13".
 func UpdateSubdivisionValue(countryCode, value string) string {
 	if len(value) >= 2 {
-		if updated, ok := subdivisionsData().Updates[countryCode][value]; ok {
+		if updated, ok := subdivisionUpdates()[countryCode][value]; ok {
 			return updated
 		}
 	}
 	return value
 }
 
-// SubdivisionUpdateMap returns the legacy migration table, like PHP SubdivisionUpdater::getUpdateMap.
+// SubdivisionUpdateMap returns a copy of the PHP SubdivisionUpdater::getUpdateMap table, where e.g. ["JP"]["Tokyo"] is "13".
 func SubdivisionUpdateMap() map[string]map[string]string {
-	result := make(map[string]map[string]string, len(subdivisionsData().Updates))
-	for code, updates := range subdivisionsData().Updates {
+	result := make(map[string]map[string]string, len(subdivisionUpdates()))
+	for code, updates := range subdivisionUpdates() {
 		result[code] = maps.Clone(updates)
 	}
 	return result

@@ -43,25 +43,25 @@ func registeredService(ctx context.Context) (svc *Service) {
 	return From(ctx)
 }
 
-func (r ruleSettings) fail(field validation.Field, fallback, label string) error {
-	message := r.message
-	if message == "" {
-		message = fallback
+func (r ruleSettings) fail(field validation.Field, svc *Service, key, label string) error {
+	if r.message == "" {
+		return field.Fail(ValidationMessage(svc.config.Locale, key, label))
 	}
+	message := r.message
 	if label != "" {
 		message = strings.ReplaceAll(message, ":type", label)
 	}
 	return field.Fail(message)
 }
 
-func (k matchKind) qualifier() string {
+func (k matchKind) translationKey(base string) string {
 	switch k {
 	case matchCode:
-		return " code"
+		return base + "_code"
 	case matchName:
-		return " name"
+		return base + "_name"
 	default:
-		return ""
+		return base
 	}
 }
 
@@ -98,8 +98,8 @@ func (CountryValidationRule) Implicit() bool { return true }
 
 // Validate checks the field, equivalent to PHP's country rules' passes method.
 func (r CountryValidationRule) Validate(ctx context.Context, field validation.Field) error {
+	svc := r.settings.serviceFor(ctx)
 	if input, ok := field.Value.(string); ok {
-		svc := r.settings.serviceFor(ctx)
 		var found bool
 		switch r.kind {
 		case matchCode:
@@ -113,7 +113,7 @@ func (r CountryValidationRule) Validate(ctx context.Context, field validation.Fi
 			return nil
 		}
 	}
-	return r.settings.fail(field, "The :attribute field is not a valid country"+r.kind.qualifier()+".", "")
+	return r.settings.fail(field, svc, r.kind.translationKey("country"), "")
 }
 
 // AdministrativeAreaValidationRule checks a string against a country, like
@@ -178,7 +178,8 @@ func (AdministrativeAreaValidationRule) Implicit() bool { return true }
 
 // Validate checks the field, equivalent to the PHP administrative area rules' passes method.
 func (r AdministrativeAreaValidationRule) Validate(ctx context.Context, field validation.Field) error {
-	country := resolveCountry(ctx, field, r.countryField, r.country, r.settings)
+	svc := r.settings.serviceFor(ctx)
+	country := resolveCountry(field, r.countryField, r.country, svc)
 	label := "administrative area"
 	if country != nil {
 		if areaType := country.AdministrativeAreaLabel(); areaType != "" {
@@ -188,7 +189,7 @@ func (r AdministrativeAreaValidationRule) Validate(ctx context.Context, field va
 			return nil
 		}
 	}
-	return r.settings.fail(field, "The :attribute field is not a valid :type"+r.kind.qualifier()+".", label)
+	return r.settings.fail(field, svc, r.kind.translationKey("administrative_area"), label)
 }
 
 func (r AdministrativeAreaValidationRule) matches(country *Country, input string) bool {
@@ -209,7 +210,7 @@ func (r AdministrativeAreaValidationRule) matches(country *Country, input string
 	return found
 }
 
-func resolveCountry(ctx context.Context, field validation.Field, path string, country *Country, settings ruleSettings) *Country {
+func resolveCountry(field validation.Field, path string, country *Country, svc *Service) *Country {
 	if country != nil {
 		return country
 	}
@@ -217,7 +218,7 @@ func resolveCountry(ctx context.Context, field validation.Field, path string, co
 	if input == "" {
 		return nil
 	}
-	country, _ = settings.serviceFor(ctx).FindCountry(input)
+	country, _ = svc.FindCountry(input)
 	return country
 }
 
@@ -270,7 +271,8 @@ func (PostalCodeValidationRule) Implicit() bool { return true }
 
 // Validate checks the field, equivalent to PHP PostalCodeRule::passes.
 func (r PostalCodeValidationRule) Validate(ctx context.Context, field validation.Field) error {
-	country := resolveCountry(ctx, field, r.countryField, r.country, r.settings)
+	svc := r.settings.serviceFor(ctx)
+	country := resolveCountry(field, r.countryField, r.country, svc)
 	label := "postal code"
 	if country != nil {
 		format := country.AddressFormat()
@@ -281,7 +283,7 @@ func (r PostalCodeValidationRule) Validate(ctx context.Context, field validation
 			return nil
 		}
 	}
-	return r.settings.fail(field, "The :attribute field does not seem to be a valid :type.", label)
+	return r.settings.fail(field, svc, "postal_code", label)
 }
 
 func (r PostalCodeValidationRule) matches(field validation.Field, country *Country, format addressing.AddressFormat, input string) bool {
@@ -352,7 +354,11 @@ func (r AddressValidationRule) Validate(_ context.Context, field validation.Fiel
 			return nil
 		}
 	}
-	return (ruleSettings{message: r.message}).fail(field, "The :attribute field is not a valid address.", "")
+	message := r.message
+	if message == "" {
+		message = "The :attribute field is not a valid address."
+	}
+	return field.Fail(message)
 }
 
 var (

@@ -36,5 +36,4 @@ type subdivisionGroup struct {
 type subdivisions struct {
 	Provenance string
 	Groups     map[string]subdivisionGroup
-	Updates    map[string]map[string]string
 }

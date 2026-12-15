@@ -3,39 +3,426 @@
 schema = 1
 
 [upstream]
-package = "commerceguys/addressing"
-version = "2.4.0"
-commit = "164051e14fde8e2805096035c83964f36af22e62"     # the full commit SHA of that release
+package = "galahad/laravel-addressing"
+version = "4.0.0"
+commit = "38292f29022bd89cc3068a048badfec48517e260"
 license = "MIT"
-url = "https://github.com/commerceguys/addressing"
-
-[environment]
-# The normative PHP environment, pinned by digest. Fixtures generated elsewhere are not committed.
-image = "dunglas/frankenphp:1.13.1-php8.4-bookworm@sha256:433c1d21d37e256069cd65fbb475cc0d2f75240e49a20584712bbe155b033814"
-php = "8.4"
-
-[environment.packages]
-"commerceguys/addressing" = "v2.4.0"
-
-[regenerate]
-setup = "install-php-extensions @composer >/dev/null"
-command = "conformance/generate.sh"
-outputs = ["conformance/fixtures"]
+url = "https://github.com/glhd/laravel-addressing"
 
 [fixtures]
-count = 0
-source = "self"
+count = 255
+source = "github.com/bowerbird-si/laravel-rust-addressing@a634b1b4ff401cda3e77b26ce61e833b1bcdc48c:conformance/fixtures"
+path = "testdata/conformance"
 
 [parity]
-level = "partial"
+level = "full"
 verified = 2026-12-15
 
-# One row per upstream ability, all `planned` at first. Mark at least one row core = true.
-# A covered ability names specific tests or cases, for example:
-# tests = ["tests/limit.rs::multibyte_ellipsis", "conformance/cases/str.json#limit-multibyte"]
-# See the php-parity skill.
 [[ability]]
-id = "example"
-upstream = "Replace with the first ability of commerceguys/addressing"
-status = "planned"
+id = "address.value-object"
+upstream = "CommerceGuys\\Addressing\\Address: 14 xAL fields with immutable with* mutators and default locale 'und'"
+status = "covered"
 core = true
+tests = [
+    "conformance_test.go::TestFormattersMatchPHPFixtures",
+    "addressing_test.go::TestAddressBuilders",
+    "testdata/conformance/formatters.json#formatter:default:be-html-en",
+]
+
+[[ability]]
+id = "locale.canonicalize"
+upstream = "CommerceGuys\\Addressing\\Locale::canonicalize(): normalises separators, language, script and region casing"
+status = "covered"
+core = true
+tests = [
+    "conformance_test.go::TestLocalesMatchPHPFixtures",
+    "testdata/conformance/locales.json#locale:canonicalize:underscore-script",
+    "testdata/conformance/locales.json#locale:canonicalize:nl-be",
+]
+
+[[ability]]
+id = "locale.aliases"
+upstream = "CommerceGuys\\Addressing\\Locale::replaceAlias(): maps legacy CLDR locale aliases"
+status = "covered"
+core = true
+tests = [
+    "conformance_test.go::TestLocalesMatchPHPFixtures",
+    "testdata/conformance/locales.json#locale:alias:zh-cn",
+    "testdata/conformance/locales.json#locale:alias:sh",
+]
+
+[[ability]]
+id = "locale.parent"
+upstream = "CommerceGuys\\Addressing\\Locale::getParent(): resolves CLDR parent locales including region overrides"
+status = "covered"
+core = true
+tests = [
+    "conformance_test.go::TestLocalesMatchPHPFixtures",
+    "testdata/conformance/locales.json#locale:parent:en-be",
+    "testdata/conformance/locales.json#locale:parent:hi-latn",
+]
+
+[[ability]]
+id = "locale.candidates"
+upstream = "CommerceGuys\\Addressing\\Locale::getCandidates(): builds deduplicated de-aliased fallback chains"
+status = "covered"
+core = true
+tests = [
+    "conformance_test.go::TestLocalesMatchPHPFixtures",
+    "testdata/conformance/locales.json#locale:candidates:bs-cyrl-ba",
+    "testdata/conformance/locales.json#locale:candidates:nl-be-with-fallback",
+]
+
+[[ability]]
+id = "locale.match"
+upstream = "CommerceGuys\\Addressing\\Locale::match() and Locale::matchCandidates(): exact and partial locale matching"
+status = "covered"
+core = true
+tests = [
+    "conformance_test.go::TestLocalesMatchPHPFixtures",
+    "testdata/conformance/locales.json#locale:match:exact",
+    "testdata/conformance/locales.json#locale:match-candidates:zh-cn-and-zh-hans",
+]
+
+[[ability]]
+id = "locale.resolve"
+upstream = "CommerceGuys\\Addressing\\Locale::resolve(): selects the first available candidate or throws UnknownLocaleException"
+status = "covered"
+core = true
+tests = [
+    "conformance_test.go::TestLocalesMatchPHPFixtures",
+    "testdata/conformance/locales.json#locale:resolve:exact-fr-be",
+    "testdata/conformance/locales.json#locale:resolve:unknown-no-fallback",
+]
+
+[[ability]]
+id = "country.get"
+upstream = "CommerceGuys\\Addressing\\Country\\CountryRepository::get(): looks up country metadata and localised name"
+status = "covered"
+core = true
+tests = [
+    "conformance_test.go::TestCountriesMatchPHPFixtures",
+    "testdata/conformance/countries.json#country:get:be-nl",
+    "testdata/conformance/countries.json#country:get:unknown-xx",
+]
+
+[[ability]]
+id = "country.get-all"
+upstream = "CommerceGuys\\Addressing\\Country\\CountryRepository::getAll(): returns all 256 countries in locale collation order"
+status = "covered"
+core = true
+tests = [
+    "conformance_test.go::TestCountriesMatchPHPFixtures",
+    "testdata/conformance/countries.json#country:get-all:en-summary",
+]
+
+[[ability]]
+id = "country.get-list"
+upstream = "CommerceGuys\\Addressing\\Country\\CountryRepository::getList(): returns code => name pairs across 148 CLDR locales"
+status = "covered"
+core = true
+tests = [
+    "conformance_test.go::TestCountriesMatchPHPFixtures",
+    "testdata/conformance/countries.json#country:list:en",
+    "testdata/conformance/countries.json#country:list:fr-be",
+]
+
+[[ability]]
+id = "country.timezones"
+upstream = "CommerceGuys\\Addressing\\Country\\Country::getTimezones(): returns IANA timezones per country"
+status = "covered"
+core = false
+tests = [
+    "conformance_test.go::TestCountriesMatchPHPFixtures",
+    "testdata/conformance/countries.json#country:get:be-en",
+    "testdata/conformance/countries.json#country:get:de-timezones",
+]
+
+[[ability]]
+id = "address-format.get"
+upstream = "CommerceGuys\\Addressing\\AddressFormat\\AddressFormatRepository::get(): loads 200+ country formats with ZZ fallback"
+status = "covered"
+core = true
+tests = [
+    "conformance_test.go::TestAddressFormatsMatchPHPFixtures",
+    "testdata/conformance/address_formats.json#format:get:be",
+    "testdata/conformance/address_formats.json#format:get:xx",
+]
+
+[[ability]]
+id = "address-format.get-all"
+upstream = "CommerceGuys\\Addressing\\AddressFormat\\AddressFormatRepository::getAll(): returns every defined country address format"
+status = "covered"
+core = false
+tests = [
+    "conformance_test.go::TestAddressFormatsMatchPHPFixtures",
+    "testdata/conformance/address_formats.json#format:get-all:summary",
+]
+
+[[ability]]
+id = "address-format.fields"
+upstream = "CommerceGuys\\Addressing\\AddressFormat\\AddressFormat: used/required/uppercase/subdivision fields, types, defaults, postal pattern and prefix"
+status = "covered"
+core = true
+tests = [
+    "conformance_test.go::TestAddressFormatsMatchPHPFixtures",
+    "testdata/conformance/address_formats.json#format:get:us",
+    "testdata/conformance/address_formats.json#format:get:jp",
+]
+
+[[ability]]
+id = "address-format.helper"
+upstream = "CommerceGuys\\Addressing\\AddressFormat\\AddressFormatHelper::getGroupedFields() and getRequiredFields() with FieldOverrides"
+status = "covered"
+core = true
+tests = [
+    "conformance_test.go::TestAddressFormatsMatchPHPFixtures",
+    "testdata/conformance/address_formats.json#format:helper:grouped-fields-us",
+    "testdata/conformance/address_formats.json#format:helper:grouped-fields-be-with-overrides",
+    "testdata/conformance/address_formats.json#format:helper:required-fields-be-with-overrides",
+]
+
+[[ability]]
+id = "subdivision.get"
+upstream = "CommerceGuys\\Addressing\\Subdivision\\SubdivisionRepository::get(): hierarchical 1/2/3-level subdivision lookup with parent and children"
+status = "covered"
+core = true
+tests = [
+    "conformance_test.go::TestSubdivisionsMatchPHPFixtures",
+    "testdata/conformance/subdivisions.json#subdivision:get:us-ca",
+    "testdata/conformance/subdivisions.json#subdivision:get:br-ce-fortaleza",
+    "testdata/conformance/subdivisions.json#subdivision:get:cn-bj-dongcheng",
+]
+
+[[ability]]
+id = "subdivision.get-all"
+upstream = "CommerceGuys\\Addressing\\Subdivision\\SubdivisionRepository::getAll(): lists all subdivisions for a parent path"
+status = "covered"
+core = true
+tests = [
+    "conformance_test.go::TestSubdivisionsMatchPHPFixtures",
+    "testdata/conformance/subdivisions.json#subdivision:get:br-ce",
+    "testdata/conformance/subdivisions.json#subdivision:get:be-none",
+    "testdata/conformance/subdivisions.json#subdivision:list:us-en",
+    "testdata/conformance/subdivisions.json#subdivision:list:be-empty",
+]
+
+[[ability]]
+id = "subdivision.get-list"
+upstream = "CommerceGuys\\Addressing\\Subdivision\\SubdivisionRepository::getList(): returns Latin or local subdivision names by locale"
+status = "covered"
+core = true
+tests = [
+    "conformance_test.go::TestSubdivisionsMatchPHPFixtures",
+    "testdata/conformance/subdivisions.json#subdivision:list:jp-ja",
+    "testdata/conformance/subdivisions.json#subdivision:list:cn-zh-hans",
+]
+
+[[ability]]
+id = "subdivision.updater"
+upstream = "CommerceGuys\\Addressing\\Subdivision\\SubdivisionUpdater::updateValue() and getUpdateMap(): migrates legacy subdivision values"
+status = "covered"
+core = false
+tests = [
+    "conformance_test.go::TestSubdivisionsMatchPHPFixtures",
+    "conformance_test.go::TestSubdivisionUpdateMapIsIndependent",
+    "provenance_test.go::TestEmbeddedDataProvenance",
+    "testdata/conformance/subdivisions.json#subdivision:updater:jp-tokyo",
+    "testdata/conformance/subdivisions.json#subdivision:updater:br-acu",
+]
+
+[[ability]]
+id = "formatter.default"
+upstream = "CommerceGuys\\Addressing\\Formatter\\DefaultFormatter::format(): HTML and plain-text display formatting with local layouts and escaping"
+status = "covered"
+core = true
+tests = [
+    "conformance_test.go::TestFormattersMatchPHPFixtures",
+    "testdata/conformance/formatters.json#formatter:default:be-html-en",
+    "testdata/conformance/formatters.json#formatter:default:us-xss-html",
+    "testdata/conformance/formatters.json#formatter:default:jp-local-html",
+]
+
+[[ability]]
+id = "formatter.postal-label"
+upstream = "CommerceGuys\\Addressing\\Formatter\\PostalLabelFormatter::format(): UPU domestic/international labels, uppercasing and postal prefixes"
+status = "covered"
+core = true
+tests = [
+    "conformance_test.go::TestFormattersMatchPHPFixtures",
+    "testdata/conformance/formatters.json#formatter:postal:be-domestic",
+    "testdata/conformance/formatters.json#formatter:postal:be-from-fr",
+    "testdata/conformance/formatters.json#formatter:postal:fi-from-be-prefix",
+    "testdata/conformance/formatters.json#formatter:postal:missing-origin-error",
+]
+
+[[ability]]
+id = "postal-code.helper"
+upstream = "CommerceGuys\\Addressing\\PostalCodeHelper::match(): regex, exact list and numeric range include/exclude postal code matching"
+status = "covered"
+core = true
+tests = [
+    "conformance_test.go::TestZonesMatchPHPFixtures",
+    "testdata/conformance/zones.json#postal-helper:range-match",
+    "testdata/conformance/zones.json#postal-helper:regex-ci-match",
+]
+
+[[ability]]
+id = "zone.match"
+upstream = "CommerceGuys\\Addressing\\Zone\\Zone and ZoneTerritory: matches addresses against countries, subdivisions and postal code rules"
+status = "covered"
+core = true
+tests = [
+    "conformance_test.go::TestZonesMatchPHPFixtures",
+    "testdata/conformance/zones.json#zone:benelux:be-match",
+    "testdata/conformance/zones.json#zone:german-vat:at-6992-match",
+]
+
+[[ability]]
+id = "validator.country"
+upstream = "CommerceGuys\\Addressing\\Validator\\Constraints\\CountryConstraint: validates 2-letter CLDR country codes"
+status = "covered"
+core = true
+tests = [
+    "conformance_test.go::TestValidationMatchesPHPFixtures",
+    "testdata/conformance/validation.json#validation:country:be-valid",
+    "testdata/conformance/validation.json#validation:country:xx-invalid",
+    "testdata/conformance/validation.json#validation:country:lowercase-be-invalid",
+]
+
+[[ability]]
+id = "validator.address-format"
+upstream = "CommerceGuys\\Addressing\\Validator\\Constraints\\AddressFormatConstraint: validates required/unused fields, subdivisions and postal codes"
+status = "covered"
+core = true
+tests = [
+    "conformance_test.go::TestValidationMatchesPHPFixtures",
+    "testdata/conformance/validation.json#validation:address:be-valid",
+    "testdata/conformance/validation.json#validation:address:co-subdivision-postal-mismatch",
+]
+
+[[ability]]
+id = "laravel.country"
+upstream = "Addressing::country($code, $locale) and countryOrFail(): case-insensitive country lookup"
+status = "covered"
+core = true
+tests = [
+    "laraveladdressing/conformance_test.go::TestLaravelMatchesPHPFixtures",
+    "testdata/conformance/laravel.json#laravel:country:be-lower",
+    "testdata/conformance/laravel.json#laravel:country-or-fail:unknown-xx",
+]
+
+[[ability]]
+id = "laravel.countries"
+upstream = "Addressing::countries($locale) and CountryCollection::toSelectArray(): localised country collection"
+status = "covered"
+core = true
+tests = [
+    "laraveladdressing/conformance_test.go::TestLaravelMatchesPHPFixtures",
+    "laraveladdressing/service_test.go::TestCountryAndSelectOptions",
+    "testdata/conformance/laravel.json#laravel:route:countries",
+]
+
+[[ability]]
+id = "laravel.country-lookup"
+upstream = "Addressing::countryByName($name) and findCountry($input): case-insensitive lookup by name or code"
+status = "covered"
+core = true
+tests = [
+    "laraveladdressing/conformance_test.go::TestLaravelMatchesPHPFixtures",
+    "testdata/conformance/laravel.json#laravel:country-by-name:belgium-ci",
+    "testdata/conformance/laravel.json#laravel:find-country:by-name",
+]
+
+[[ability]]
+id = "laravel.country-entity"
+upstream = "Country entity helpers: addressFormat, administrativeAreas, administrativeArea(OrFail/ByName), findAdministrativeArea, labels and is()"
+status = "covered"
+core = true
+tests = [
+    "laraveladdressing/conformance_test.go::TestLaravelMatchesPHPFixtures",
+    "testdata/conformance/laravel.json#laravel:country-entity:is",
+    "testdata/conformance/laravel.json#laravel:admin-area-or-fail:us-xx",
+    "testdata/conformance/laravel.json#laravel:select-array:us-states",
+]
+
+[[ability]]
+id = "laravel.subdivision-entity"
+upstream = "Subdivision/AdministrativeArea helpers: country, parent, postalCodePattern fallback, locale fallback, children, is() and toSelectArray()"
+status = "covered"
+core = false
+tests = [
+    "laraveladdressing/conformance_test.go::TestLaravelMatchesPHPFixtures",
+    "laraveladdressing/service_test.go::TestSubdivisionEntities",
+    "testdata/conformance/laravel.json#laravel:admin-area:us-pa",
+]
+
+[[ability]]
+id = "laravel.rule.country"
+upstream = "Validation rules: country, country_code, country_name"
+status = "covered"
+core = true
+tests = [
+    "laraveladdressing/conformance_test.go::TestLaravelMatchesPHPFixtures",
+    "testdata/conformance/laravel.json#laravel:rule:country-code-valid-be",
+    "testdata/conformance/laravel.json#laravel:rule:country-loose-name",
+]
+
+[[ability]]
+id = "laravel.rule.administrative-area"
+upstream = "Validation rules: administrative_area, administrative_area_code, administrative_area_name"
+status = "covered"
+core = true
+tests = [
+    "laraveladdressing/conformance_test.go::TestLaravelMatchesPHPFixtures",
+    "testdata/conformance/laravel.json#laravel:rule:admin-area-code-valid",
+    "testdata/conformance/laravel.json#laravel:rule:admin-area-code-country-without-areas",
+]
+
+[[ability]]
+id = "laravel.rule.postal-code"
+upstream = "Validation rule: postal_code (with country and administrative area field resolution)"
+status = "covered"
+core = true
+tests = [
+    "laraveladdressing/conformance_test.go::TestLaravelMatchesPHPFixtures",
+    "testdata/conformance/laravel.json#laravel:rule:postal-be-valid-1000",
+    "testdata/conformance/laravel.json#laravel:rule:postal-ie-empty-optional",
+]
+
+[[ability]]
+id = "laravel.routes"
+upstream = "JSON routes: GET /{prefix}/countries and GET /{prefix}/countries/{country_code}/administrative-areas"
+status = "covered"
+core = true
+tests = [
+    "laraveladdressing/conformance_test.go::TestLaravelMatchesPHPFixtures",
+    "testdata/conformance/laravel.json#laravel:route:countries",
+    "testdata/conformance/laravel.json#laravel:route:admin-areas-us",
+    "testdata/conformance/laravel.json#laravel:route:admin-areas-unknown-404",
+    "testdata/conformance/laravel.json#laravel:route:admin-areas-be-empty",
+]
+
+[[ability]]
+id = "laravel.translations"
+upstream = "Validation messages in en and pt-br with :attribute and :type substitution"
+status = "covered"
+core = false
+tests = [
+    "laraveladdressing/conformance_test.go::TestLaravelMatchesPHPFixtures",
+    "laraveladdressing/conformance_test.go::TestValidationTranslationSelection",
+    "testdata/conformance/laravel.json#laravel:translations:en",
+    "testdata/conformance/laravel.json#laravel:translations:pt-br",
+]
+
+[[ability]]
+id = "laravel.config"
+upstream = "Config addressing.routes.enabled (default true), addressing.routes.prefix (default 'galahad/addressing') and AddressingServiceProvider"
+status = "covered"
+core = true
+tests = [
+    "laraveladdressing/conformance_test.go::TestLaravelMatchesPHPFixtures",
+    "laraveladdressing/package_test.go::TestPackageConfigAndFacade",
+    "laraveladdressing/package_test.go::TestRoutesCustomPrefixAndDisabled",
+    "testdata/conformance/laravel.json#laravel:config:defaults",
+]

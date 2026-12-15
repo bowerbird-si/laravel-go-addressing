@@ -10,11 +10,13 @@
     "formats": 206,
     "locales": 148,
     "subdivision_groups": 549,
+    "subdivision_updates": 1294,
     "subdivisions": 12153
   },
   "sha256": {
     "countries.json.gz": "ec78929fc1a7a441e5f4613582af4b5a2f874ecd76ffbcfa529b697dc2b32e67",
     "formats.json.gz": "9661cb7ea56636c564f24d1b0d11bba92f3a16eb3223e98946283ef0f030f093",
-    "subdivisions.json.gz": "ff0099d68c973e1290182ecf406ba6e441474bf6f01ebfeac9fbd3932504a3a6"
+    "subdivision_updates.json.gz": "6b5f0a9c7a36ac32f42849d25dfa462c82f1ed48a4f679ede2b700e06cae2861",
+    "subdivisions.json.gz": "928c6c694c4d919386ac9da28e98cd244a1dc5d591c29f8e32cab619d07d7017"
   }
 }
