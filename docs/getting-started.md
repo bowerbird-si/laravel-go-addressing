@@ -5,7 +5,7 @@ Install `laravel-go-addressing`, format your first postal address with the stand
 ## Prerequisites
 
 - Go 1.27 or newer
-- `go.laravel.com` v0.3.0 if you import `laraveladdressing` (the root `addressing` package needs only the Go standard library)
+- `go.laravel.com` v0.4.0 if you import `laraveladdressing` (the root `addressing` package needs only the Go standard library)
 
 ## Install
 

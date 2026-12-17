@@ -66,7 +66,7 @@ Every ability is listed in [`parity.toml`](https://github.com/bowerbird-si/larav
 - **Postal-code patterns (`laravel.rule.postal-code.pattern-type`):** `galahad/laravel-addressing` 4.0.0 targets `commerceguys/addressing` 1.x (`PatternType::START` and unanchored `FULL` regexes). Both our core and adapter use `commerceguys/addressing` v2.4.0 data, where `PatternType` was removed and all 217 country and subdivision postal-code patterns are anchored full-string matches (for example, Belgian `PostalCodeRule` accepts `"1000"` and rejects `"10000"` and `"A1000"`).
 - **Subdivision equality (`laravel.subdivision-entity.equality`):** `laraveladdressing.Subdivision.Is` compares the subdivision code, country, and parent chain properly (fixing PHP's `! $this->getCode() === $subdivision->getCode()` precedence bug).
 - **Per-call locale lookup (`laravel.locale-cache`):** `laraveladdressing.Service` caches the default country list and honors the requested locale on every lookup instead of sticking to the first cached locale.
-- **App locale configuration (`laravel.config.app-locale`):** `go.laravel.com` v0.3.0 has no typed app locale fields yet, so `laraveladdressing` reads `APP_LOCALE` and `APP_FALLBACK_LOCALE` (with `ADDRESSING_LOCALE` and `ADDRESSING_FALLBACK_LOCALE` overrides).
+- **App locale configuration (`laravel.config.app-locale`):** `go.laravel.com` v0.4.0 has no typed app locale fields yet, so `laraveladdressing` reads `APP_LOCALE` and `APP_FALLBACK_LOCALE` (with `ADDRESSING_LOCALE` and `ADDRESSING_FALLBACK_LOCALE` overrides).
 - **Typed slices instead of mutable collections (`laravel.collections.mutable-and-macros`):** Go returns typed slices (`[]*Country`, `[]*AdministrativeArea`, `[]*Subdivision`) with select helpers (`ToSelectOptions`, `AdministrativeAreasToSelectOptions`, `SubdivisionsToSelectOptions`) rather than mutable `Illuminate\Support\Collection` subclasses or runtime `Macroable`.
 - **Embedded datasets (`core.repositories.custom-data-paths`):** Data bundles are embedded and decoded lazily from gzip-compressed JSON instead of loading from a filesystem `$definitionPath`; customize lookups via `CountryRepositoryInterface`, `AddressFormatRepositoryInterface`, and `SubdivisionRepositoryInterface`.
 - **RE2 regular expressions (`postal-code.helper.pcre-limits`):** `MatchPostalCode` compiles `/pattern/flags` rules with Go's linear-time RE2 engine; PCRE-only lookarounds and backreferences return `addressing.ErrInvalidPattern`.
@@ -79,14 +79,14 @@ Install the module:
 go get github.com/bowerbird-si/laravel-go-addressing
 ```
 
-Use the root `addressing` package in any Go program (standard library only), or register `laraveladdressing.New()` in `laravel.Options.Packages` on Laravel for Go v0.3.0. See the [getting started guide](docs/getting-started.md) and [Laravel integration guide](docs/laravel.md).
+Use the root `addressing` package in any Go program (standard library only), or register `laraveladdressing.New()` in `laravel.Options.Packages` on Laravel for Go v0.4.0. See the [getting started guide](docs/getting-started.md) and [Laravel integration guide](docs/laravel.md).
 
 ## Compatibility
 
 <!-- kit:compatibility -->
 | Module | Framework | Lowest supported | Latest tested | Go |
 | --- | --- | --- | --- | --- |
-| `github.com/bowerbird-si/laravel-go-addressing` | `go.laravel.com` v0.3.0 | v0.3.0 | v0.3.0 | 1.27 |
+| `github.com/bowerbird-si/laravel-go-addressing` | `go.laravel.com` v0.4.0 | v0.4.0 | v0.4.0 | 1.27 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->

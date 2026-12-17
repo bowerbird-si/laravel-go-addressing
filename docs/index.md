@@ -2,7 +2,7 @@
 
 Go port of [`galahad/laravel-addressing`](https://github.com/glhd/laravel-addressing) and [`commerceguys/addressing`](https://github.com/commerceguys/addressing) for Laravel for Go and standalone Go programs.
 
-The root `addressing` package has no third-party dependencies and embeds compressed CLDR v48 country data, 206 country address formats, 12,153 hierarchical subdivisions, and 1,294 legacy subdivision updates. The `laraveladdressing` subpackage integrates with `go.laravel.com` v0.3.0 to provide the service provider, seven field validation rules, English and Brazilian Portuguese validation messages, and JSON endpoints for country and administrative-area pickers.
+The root `addressing` package has no third-party dependencies and embeds compressed CLDR v48 country data, 206 country address formats, 12,153 hierarchical subdivisions, and 1,294 legacy subdivision updates. The `laraveladdressing` subpackage integrates with `go.laravel.com` v0.4.0 to provide the service provider, seven field validation rules, English and Brazilian Portuguese validation messages, and JSON endpoints for country and administrative-area pickers.
 
 | If you want to… | Read |
 | --- | --- |
