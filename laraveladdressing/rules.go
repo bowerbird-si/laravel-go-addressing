@@ -36,7 +36,7 @@ func (r ruleSettings) serviceFor(ctx context.Context) *Service {
 }
 
 func registeredService(ctx context.Context) (svc *Service) {
-	// Laravel v0.3.0's ServicesOf panics when the scope or service is
+	// Laravel v0.7.0's ServicesOf panics when the scope or service is
 	// absent. Keep recovery around that lookup so validation can also run
 	// in standalone tools and apps without this package installed.
 	defer func() { _ = recover() }()

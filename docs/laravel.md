@@ -1,6 +1,6 @@
 # Laravel integration
 
-Register `laraveladdressing` in a Laravel for Go v0.3.0 application to look up countries and subdivisions from request contexts, validate address forms, and serve localized JSON endpoints.
+Register `laraveladdressing` in a Laravel for Go v0.7.0 application to look up countries and subdivisions from request contexts, validate address forms, and serve localized JSON endpoints.
 
 ## Package registration and configuration
 

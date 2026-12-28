@@ -34,8 +34,8 @@ func (p *Package) Register(app *laravel.Registrar) error {
 
 	cfg := DefaultConfig()
 	env := app.Env()
-	// Laravel for Go v0.3.0 keeps locale settings in the environment.
-	// See https://github.com/laravel/go-framework/pull/640 for related localization work.
+	// Read APP_LOCALE and APP_FALLBACK_LOCALE from the environment (also exposed on
+	// app.Config().App.Locale and FallbackLocale since v0.5.0).
 	cfg.Locale = env.String("APP_LOCALE", cfg.Locale)
 	cfg.FallbackLocale = env.String("APP_FALLBACK_LOCALE", cfg.FallbackLocale)
 	cfg.RoutesEnabled = env.Bool("ADDRESSING_ROUTES_ENABLED", cfg.RoutesEnabled)

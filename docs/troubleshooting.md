@@ -54,6 +54,6 @@ Diagnose common sentinel errors, locale fallbacks, postal-code regex rejections,
 
 **Symptom:** Running `GOARCH=386 go test ./...` fails inside `go.laravel.com/pagination`.
 
-**Cause:** `go.laravel.com` v0.3.0's `pagination` package overflows a 32-bit `int` constant. The root `addressing` package does not import `go.laravel.com` and passes on 32-bit targets.
+**Cause:** `go.laravel.com` v0.7.0's `pagination` package overflows a 32-bit `int` constant. The root `addressing` package does not import `go.laravel.com` and passes on 32-bit targets.
 
 **Fix:** Test the framework-free core on 32-bit with `GOARCH=386 go test . ./internal/...` (already configured via `test_386_exclude` in `kit.toml`).
