@@ -115,7 +115,7 @@ Based on [`galahad/laravel-addressing`](https://github.com/glhd/laravel-addressi
 Maintenance status: active.
 
 <!-- kit:licence -->
-Licence: `MIT AND CC-BY-4.0 AND Unicode-3.0`. The [MIT licence](LICENSE) covers the code. See [NOTICE](NOTICE) and [LICENSES/](LICENSES/) for bundled data.
+Licence: `MIT AND CC-BY-4.0 AND Unicode-3.0`. See the [MIT licence](LICENSE). See [NOTICE](NOTICE) and [LICENSES/](LICENSES/) for third-party licences.
 <!-- /kit:licence -->
 
 Community package, not affiliated with Laravel.
