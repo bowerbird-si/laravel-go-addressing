@@ -1,21 +1,24 @@
 package laraveladdressing
 
 import (
+	"context"
 	"fmt"
 	"slices"
 	"strings"
 	"sync"
 
 	"github.com/bowerbird-si/laravel-go-addressing"
+	"go.laravel.com/lang"
 )
 
 // Service is the equivalent of PHP Galahad\LaravelAddressing\LaravelAddressing.
 // Construct it with [NewService]. It is safe for concurrent use.
 type Service struct {
-	config       Config
-	countries    addressing.CountryRepositoryInterface
-	subdivisions addressing.SubdivisionRepositoryInterface
-	formats      addressing.AddressFormatRepositoryInterface
+	followLanguage bool
+	config         Config
+	countries      addressing.CountryRepositoryInterface
+	subdivisions   addressing.SubdivisionRepositoryInterface
+	formats        addressing.AddressFormatRepositoryInterface
 
 	// Each service caches its default list. Request-specific locales are read
 	// directly from the repository so arbitrary locale strings cannot grow it.
@@ -88,6 +91,20 @@ func newService(cfg Config, opts ...ServiceOption) *Service {
 		subdivisions: settings.subdivisions,
 		formats:      settings.formats,
 	}
+}
+
+// Keep the shared service and its cache unchanged when a request switches languages.
+func (s *Service) forContext(ctx context.Context) *Service {
+	if !s.followLanguage {
+		return s
+	}
+	locale := lang.Locale(ctx)
+	if locale == "" || locale == s.config.Locale {
+		return s
+	}
+	cfg := s.config
+	cfg.Locale = locale
+	return &Service{config: cfg, countries: s.countries, subdivisions: s.subdivisions, formats: s.formats}
 }
 
 func (s *Service) locale(locales []string) string {

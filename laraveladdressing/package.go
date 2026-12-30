@@ -34,10 +34,9 @@ func (p *Package) Register(app *laravel.Registrar) error {
 
 	cfg := DefaultConfig()
 	env := app.Env()
-	// Read APP_LOCALE and APP_FALLBACK_LOCALE from the environment (also exposed on
-	// app.Config().App.Locale and FallbackLocale since v0.5.0).
-	cfg.Locale = env.String("APP_LOCALE", cfg.Locale)
-	cfg.FallbackLocale = env.String("APP_FALLBACK_LOCALE", cfg.FallbackLocale)
+	cfg.Locale = app.Config().App.Locale
+	cfg.FallbackLocale = app.Config().App.FallbackLocale
+	_, pinned := env.Lookup("ADDRESSING_LOCALE")
 	cfg.RoutesEnabled = env.Bool("ADDRESSING_ROUTES_ENABLED", cfg.RoutesEnabled)
 	cfg.RoutePrefix = env.String("ADDRESSING_ROUTE_PREFIX", cfg.RoutePrefix)
 	cfg.Locale = env.String("ADDRESSING_LOCALE", cfg.Locale)
@@ -57,6 +56,7 @@ func (p *Package) Register(app *laravel.Registrar) error {
 	cfg.RoutePrefix = strings.Trim(cfg.RoutePrefix, "/")
 
 	svc := newService(cfg)
+	svc.followLanguage = !pinned && cfg.Locale == app.Config().App.Locale
 	app.Services(svc)
 	if cfg.RoutesEnabled {
 		app.Bare(svc.routes)
@@ -66,7 +66,7 @@ func (p *Package) Register(app *laravel.Registrar) error {
 
 // From returns the service bound to ctx, like PHP's Addressing facade.
 // It panics if ctx has no application with [Package] installed.
-func From(ctx context.Context) *Service { return laravel.ServicesOf[*Service](ctx) }
+func From(ctx context.Context) *Service { return laravel.ServicesOf[*Service](ctx).forContext(ctx) }
 
 // ConfigFrom returns a copy of the application's settings, like PHP's
 // config('addressing') together with the addressing locale and fallback.

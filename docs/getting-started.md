@@ -51,7 +51,7 @@ func Example() {
 
 ## Laravel for Go setup
 
-Register `laraveladdressing.New()` in `laravel.Options.Packages`. By default it reads `APP_LOCALE` / `APP_FALLBACK_LOCALE` (with `ADDRESSING_LOCALE` / `ADDRESSING_FALLBACK_LOCALE` overrides) and mounts the two JSON endpoints under `/galahad/addressing`.
+Register `laraveladdressing.New()` in `laravel.Options.Packages`. By default it uses the request language and application fallback (with `ADDRESSING_LOCALE` / `ADDRESSING_FALLBACK_LOCALE` overrides) and mounts the two JSON endpoints under `/galahad/addressing`.
 
 ```go
 app, err := laravel.New(laravel.Options{

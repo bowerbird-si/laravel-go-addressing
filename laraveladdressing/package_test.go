@@ -13,6 +13,7 @@ import (
 	"github.com/bowerbird-si/laravel-go-addressing/laraveladdressing"
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
+	"go.laravel.com/lang"
 	"go.laravel.com/laraveltest"
 )
 
@@ -36,6 +37,16 @@ func TestPackageConfigAndFacade(t *testing.T) {
 		"ADDRESSING_FALLBACK_LOCALE": "fr",
 	}).Context()
 
+	dutch := lang.WithLocale(first, "nl")
+	if be, ok := laraveladdressing.FindCountry(dutch, "België"); !ok || be.Name() != "België" {
+		t.Fatalf("request language = %v", be)
+	}
+	if be, ok := laraveladdressing.CountryOf(dutch, "be", "en"); !ok || be.Name() != "Belgium" {
+		t.Fatalf("call override = %v", be)
+	}
+	if be, ok := laraveladdressing.CountryOf(lang.WithLocale(second, "nl"), "be"); !ok || be.Name() != "Belgium" {
+		t.Fatalf("configured language = %v", be)
+	}
 	got := laraveladdressing.ConfigFrom(first)
 	want := laraveladdressing.Config{RoutesEnabled: false, RoutePrefix: "api/address", Locale: "fr", FallbackLocale: "nl"}
 	if got != want {

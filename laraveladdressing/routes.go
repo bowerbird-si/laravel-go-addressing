@@ -27,7 +27,7 @@ func CountriesHandler(svc *Service) web.Handler {
 	return func(r *web.Request) *web.Response {
 		return web.JSON(selection{
 			Label:   "Countries",
-			Options: orderedOptions(ToSelectOptions(svc.Countries(r.URL.Query().Get("locale")))),
+			Options: orderedOptions(ToSelectOptions(svc.forContext(r).Countries(r.URL.Query().Get("locale")))),
 		})
 	}
 }
@@ -37,7 +37,7 @@ func CountriesHandler(svc *Service) web.Handler {
 func AdministrativeAreasHandler(svc *Service) web.Handler {
 	return func(r *web.Request) *web.Response {
 		code := r.PathValue("country_code")
-		country, ok := svc.Country(code, r.URL.Query().Get("locale"))
+		country, ok := svc.forContext(r).Country(code, r.URL.Query().Get("locale"))
 		if !ok {
 			return web.Abortf(http.StatusNotFound, "No country found for code '%s'", code)
 		}

@@ -453,7 +453,7 @@ id = "laravel.config.app-locale"
 upstream = "AddressingServiceProvider: reads config('app.locale') and config('app.fallback_locale')"
 status = "diverged"
 core = false
-reason = "go.laravel.com v0.3.0 has no typed app.locale fields yet (laravel/go-framework#640); Package reads APP_LOCALE and APP_FALLBACK_LOCALE with ADDRESSING_LOCALE and ADDRESSING_FALLBACK_LOCALE overrides."
+reason = "Laravel supplies the request language and application fallback. Set `ADDRESSING_LOCALE` or `ADDRESSING_FALLBACK_LOCALE` to override either one. An explicit lookup language still wins."
 
 [[ability]]
 id = "laravel.routes.named-and-empty-json"
